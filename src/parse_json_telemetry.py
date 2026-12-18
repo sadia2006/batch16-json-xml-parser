@@ -137,28 +137,35 @@ def main():
     try:
         logging.info(f"{step}: Reading configuration")
         config = read_config()
+        logging.info(f"{step} completed: Configuration read")
 
         step = "step_2"
         logging.info(f"{step}: Establishing database connection")
         engine = connect_database(config["database"])
+        logging.info(f"{step} completed: Database connection established")
 
         step = "step_3"
         logging.info(f"{step}: Initializing database tables")
         initialize_schema(engine, ROOT / config["paths"]["sql_init_file"])
+        logging.info(f"{step} completed: Database tables initialized")
 
         step = "step_4"
         logging.info(f"{step}: Parsing and flattening JSON data")
         frame = parse_feed(config)
-        logging.info(f"Total records: {len(frame)}")
-        excursions = (frame["compliance_status"] == "EXCURSION_BREACH").sum()
-        logging.info(f"Excursions detected: {excursions}")
+        logging.info(f"{step} completed: {len(frame)} records parsed and validated")
 
         step = "step_5"
+        logging.info(f"{step}: Counting temperature excursions")
+        excursions = (frame["compliance_status"] == "EXCURSION_BREACH").sum()
+        logging.info(f"{step} completed: Excursions detected: {excursions}")
+
+        step = "step_6"
         logging.info(f"{step}: Loading records into PostgreSQL")
         count = load_records(engine, frame)
-        logging.info(f"Records loaded: {count}")
+        logging.info(f"{step} completed: Records loaded: {count}")
     except Exception as error:
-        logging.error(f"{step} failed: {error}")
+        reason = " ".join(str(getattr(error, "orig", error)).split())
+        logging.error(f"{step} failed: {reason or type(error).__name__}")
         return 1
 
     logging.info(f"{SCRIPT} completed at {datetime.now():%d/%m/%Y %H:%M:%S}")

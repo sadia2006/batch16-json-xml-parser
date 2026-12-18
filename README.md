@@ -36,7 +36,7 @@ if (!(Test-Path config/settings.ini)) {
 ```
 
 In the private settings.ini, set host to localhost, port to 5432, dbname
-to pharma_ops_db and user to pharma_admin. Enter the password without
+to pharma_task4_db and user to pharma_task4_user. Enter the password without
 quotes. Keep credentials out of Git. The account needs schema USAGE and
 CREATE, table SELECT, INSERT and TRUNCATE, and sequence USAGE.
 Input and SQL paths are relative to the project root. The scripts use
@@ -74,7 +74,7 @@ reports its reason and exits with a nonzero status.
 Open a SQL session with the following command or use pgAdmin Query Tool.
 
 ```powershell
-psql -h localhost -p 5432 -U pharma_admin -d pharma_ops_db
+psql -h localhost -p 5432 -U pharma_task4_user -d pharma_task4_db
 ```
 
 ```sql
